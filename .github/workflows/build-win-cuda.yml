@@ -1,1 +1,51 @@
+name: Build SenseNova Loop (Win CUDA)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: 24ea7bb78410e0f0f7bbb362e37c60cd9ecfc761
+
+      - name: Install CUDA Toolkit
+        uses: Jimver/cuda-toolkit@v0.2.21
+        with:
+          cuda: '12.6.0'
+          sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev"]'
+
+      - name: Configure CMake
+        shell: cmd
+        run: |
+          cmake -B build ^
+            -DGGML_CUDA=ON ^
+            -DCMAKE_CUDA_ARCHITECTURES=89 ^
+            -DLLAMA_CURL=OFF ^
+            -DLLAMA_BUILD_TESTS=OFF ^
+            -DLLAMA_USE_PREBUILT_UI=OFF
+
+      - name: Build llama-server
+        shell: cmd
+        run: |
+          cmake --build build --config Release -j 4 --target llama-server
+
+      - name: Package executable and DLLs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist
+          Copy-Item "build\bin\Release\*.exe" -Destination dist\
+          Copy-Item "build\bin\Release\*.dll" -Destination dist\
+          Copy-Item "$env:CUDA_PATH\bin\cudart64_*.dll" -Destination dist\
+          Copy-Item "$env:CUDA_PATH\bin\cublas64_*.dll" -Destination dist\
+          Copy-Item "$env:CUDA_PATH\bin\cublasLt64_*.dll" -Destination dist\
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llama-sensenova-win-cuda-4060ti
+          path: dist/
 
