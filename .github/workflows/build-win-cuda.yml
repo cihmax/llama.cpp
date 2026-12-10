@@ -16,7 +16,7 @@ jobs:
         uses: Jimver/cuda-toolkit@v0.2.21
         with:
           cuda: '12.6.0'
-          sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev"]'
+          sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev", "visual_studio_integration"]'
 
       - name: Configure CMake
         shell: cmd
@@ -48,4 +48,3 @@ jobs:
         with:
           name: llama-sensenova-win-cuda-4060ti
           path: dist/
-
